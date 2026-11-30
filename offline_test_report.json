@@ -1,0 +1,127 @@
+[
+  {
+    "params": {
+      "diameter": 16.5,
+      "width": 2.5,
+      "thickness": 1.5,
+      "stone": 6.5,
+      "prongs": 4
+    },
+    "measured": {
+      "diameter": 16.494871503013467,
+      "width": 2.5,
+      "thickness": 1.4995613286152114
+    },
+    "faces": 62966,
+    "watertight": true,
+    "components": 1,
+    "setting_engine": "470-four-prong-double-gallery-pilot",
+    "stone_target_unverified": true,
+    "production_approved": false,
+    "prong_sections": 4,
+    "rail_clear_gap_nominal_mm": 0.75,
+    "bearing_removed_mm3": 0.37702313350783356,
+    "reference_overlap_mm3": 0.00044704491137143596,
+    "sample": "gallery_default"
+  },
+  {
+    "params": {
+      "diameter": 14.0,
+      "width": 2.0,
+      "thickness": 1.5,
+      "stone": 5.5,
+      "prongs": 4
+    },
+    "measured": {
+      "diameter": 13.995648548011427,
+      "width": 2.0,
+      "thickness": 1.4995659962715404
+    },
+    "faces": 63046,
+    "watertight": true,
+    "components": 1,
+    "setting_engine": "470-four-prong-double-gallery-pilot",
+    "stone_target_unverified": true,
+    "production_approved": false,
+    "prong_sections": 4,
+    "rail_clear_gap_nominal_mm": 0.75,
+    "bearing_removed_mm3": 0.23682854489464944,
+    "reference_overlap_mm3": 0.002056842885006044,
+    "sample": "gallery_small"
+  },
+  {
+    "params": {
+      "diameter": 13.8,
+      "width": 2.5,
+      "thickness": 1.5,
+      "stone": 4.1,
+      "prongs": 6
+    },
+    "measured": {
+      "diameter": 13.797272150826906,
+      "width": 2.5,
+      "thickness": 1.4999608484909999
+    },
+    "faces": 95282,
+    "watertight": true,
+    "components": 1,
+    "stone_target_unverified": true,
+    "setting_engine": "469-round-bearing-pilot",
+    "bearing_removed_mm3": 2.1638,
+    "girdle_y_mm": 10.200000000000001,
+    "prong_base_diameter_mm": 0.615,
+    "prong_tip_diameter_mm": 0.504,
+    "seat_wall_nominal_mm": 0.3485,
+    "sample": "six_fallback"
+  },
+  {
+    "params": {
+      "diameter": 16.5,
+      "width": 0.5,
+      "thickness": 1.5,
+      "stone": 6.5,
+      "prongs": 4
+    },
+    "measured": {
+      "diameter": 16.496738441206084,
+      "width": 0.5,
+      "thickness": 1.4997034946550976
+    },
+    "faces": 96996,
+    "watertight": true,
+    "components": 1,
+    "stone_target_unverified": true,
+    "setting_engine": "469-round-bearing-pilot",
+    "bearing_removed_mm3": 3.6591,
+    "girdle_y_mm": 11.55,
+    "prong_base_diameter_mm": 0.86,
+    "prong_tip_diameter_mm": 0.705,
+    "seat_wall_nominal_mm": 0.42,
+    "sample": "narrow_fallback"
+  },
+  {
+    "params": {
+      "diameter": 16.5,
+      "width": 2.5,
+      "thickness": 1.5,
+      "stone": 6.5,
+      "prongs": 4
+    },
+    "measured": {
+      "diameter": 16.496738441206084,
+      "width": 2.5,
+      "thickness": 1.500146004816731
+    },
+    "faces": 86770,
+    "watertight": true,
+    "components": 1,
+    "stone_target_unverified": true,
+    "setting_engine": "469-round-bearing-pilot",
+    "bearing_removed_mm3": 3.6595,
+    "girdle_y_mm": 11.55,
+    "prong_base_diameter_mm": 0.86,
+    "prong_tip_diameter_mm": 0.705,
+    "seat_wall_nominal_mm": 0.42,
+    "sample": "plain_fallback"
+  }
+]

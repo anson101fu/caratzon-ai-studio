@@ -1,22 +1,15 @@
-CARATZON V4.7.0 — 本地珠寶幾何基準測試 / Geometry benchmark pilot
-此包為獨立離線測試，不是網站更新包；不要覆蓋 public 或 local，不用重啟 Bridge。
-
-包含：
-- double_gallery_4prong: 四爪雙層石托，GLB/STL/STEP；另有獨立參考寶石的展示 GLB。
-- five_stone_row_coupon: 五粒排石測試件（不是完整戒指）。
-- T_stone_layout_coupon: T 字五粒石位測試件（不是完整戒指）。
-- benchmark_report.json: 幾何建模及截面測試結果，六爪雙層版本未通過網格檢測，故不交付該模型。
-- export_inspection.json: 重新讀取 STL 及 GLB 標頭的檢測結果，以及使用者 caratzon-review.glb 的標頭資料；原始使用者模型未包含在本包。
-- build_benchmarks.py, verify_exports.py: 獨立測試程式。可選擇在已安裝 CadQuery、NumPy、Trimesh 的 Python 環境執行；無需 GPU 或收費 API。程式不修改現有服務。
-
-GLB 使用米單位；STL/STEP 建模以毫米為單位。匯入切片軟件仍需確認尺寸。
-四爪樣本：內徑16.5、寬2.5、厚1.7、參考主石6.5mm。1.7mm 是此基準採用的工廠參考值，不是將客戶原本1.5mm靜默修改。
-排石及T字：1.2mm參考小石，0.65mm預鑽孔，1.9mm節距。孔數由實際截面核對；並不證明實際寶石能固定。
-四爪參考寶石為理想化圓錐外形，並非客戶實物；尚有微量相交（見報告），不可視作已完成配石驗證。
-尚未實裝：任意AI融合網格局部修復、碎石自動定位、完整交叉戒臂、六爪雙層石托通過網格檢測、真機打印/鑲石、支撐架及CTB。現有網站功能不變。
-
-公開參考（未直接複製外部程式或模型）：
-Stuller CAD Production Standards: https://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf
-JewelCraft: https://github.com/mrachinskiy/jewelcraft
-Innerscene: https://www.innerscene.com/tools/library/3d-parts/solitaire-engagement-ring-with-pave-shoulders-openscad-d60ed9eb
-外部模型下載未成功，所有此包樣本為獨立編寫的基準，不是第三方實體模型。Stuller 的尺寸為特定工廠規格，需按材質/加工方式/寶石實物調整。
+CARATZON V4.7.0 Pilot / 四爪雙層石托試用整合版
+1. 4090: 解壓全部，確認無客戶任務，雙擊 INSTALL_CAD470.bat，選 Y。
+   安裝器只接受已安裝的 CAD469 原始模組；通過四個測試後才替換，保留 cad464.pre470.bak。
+   若失敗請保留現有服務並截圖；可用 ROLLBACK_CAD470.bat 還原。
+2. 安裝成功後，把 public 合併到 C:\Caratzon-Web（不是 GPU 運算資料夾），Commit + Push。
+   保留其他檔案，不上傳 local/、Python 環境、Token 或測試模型。
+3. Cloudflare 部署後 Ctrl+F5；頁面顯示 V4.7.0 Pilot。
+   Bridge 仍顯示 4.6.4，無需改 Bridge、ComfyUI、Ollama、Tunnel。
+4. 用清楚顯示雙層石托的普通圓形四爪戒指測試，輸入真實主石尺寸。
+   免費工作台的生產用途中，若辨識並成功使用新模組，狀態會顯示 CAD470。
+   只提供待復核的 CAD 草稿；候選 GLB 可以下載，生產下載審核仍保留。
+範圍：四爪、圓石、無碎石、無雕花、無交叉戒臂；限制尺寸見程式。六爪及不適用的簡單款保留 CAD469。
+不包括複雜原款局部修復、排石自動建模、六爪雙層石托、打印驗證或五人同時運算。
+實測：本地 CadQuery 2.8.0 幾何測試；未驗證 Windows 安裝、Ollama 真實分類、Cloudflare 端到端。
+前台基於 GitHub 已核對的 V4.6.8，另包含之前 V4.6.8a 候選 GLB 下載修正。不要將本 ZIP 整包推上 GitHub。

@@ -209,7 +209,7 @@ async function tryCAD464(p){
  if(p!==purposeState)return true;
  // Keep draft separate even if vision approves: this is reconstructed standard geometry, not certified original CAD.
  p.cad464.qa=check.qa;p.cad464.topologyOK=check.topologyOK;
- p.error='CAD 重建草稿 · 标准圆形单石结构；不保证原款隐藏结构。'+(assumedStone?' 主石采用示例 6.5 mm；请复核。':' 主石尺寸为设计目标。')+' / CAD reconstruction, not certified original. '+CZQuality.label(check.qa);
+ p.error=(st.cad464.setting_engine==='470-four-prong-double-gallery-pilot'?'CAD470 · 四爪双层石托草稿 · 名义层间距 0.75 mm；':'CAD · 标准圆形单石草稿；')+'不保证原款隐藏结构。'+(assumedStone?' 主石采用示例 6.5 mm；请复核。':' 主石尺寸为设计目标。')+' / CAD reconstruction, not certified original. '+CZQuality.label(check.qa);
  await CZTransfer444.clear(job,st.bytes).catch(()=>{});
  return true;
 }
@@ -377,4 +377,16 @@ async function czCTB457(bytes,name){
   const missing=isProd&&!p.reference&&!p.draft;if(missing&&lastMissing!==p)advanced.d.open=true;lastMissing=missing?p:null;
   advanced.d.hidden=!p.display;report.d.hidden=!p.display;
  };update();
+})();
+
+// V4.6.8a: review-only export of the currently visible unapproved candidate.
+// Keep all existing production/STL/OBJ/support/CTB gates unchanged.
+(function(){
+ const b=document.createElement('button');b.type='button';b.id='saveCandidateGLB468a';b.className=$('saveGLB').className;
+ const note=document.createElement('p');note.className='note';b.setAttribute('aria-describedby','candidateReviewNote468a');note.id='candidateReviewNote468a';
+ $('saveGLB').after(b,note);
+ function available(){return !!(mesh&&candidateVisible463());}
+ function refresh(){const ok=available();b.hidden=note.hidden=!ok;b.disabled=!ok;b.textContent=T(['下载候选 GLB（仅供修复）','Download candidate GLB (review only)','Скачать GLB для проверки']);note.textContent=T(['未通过生产审核；仅用于检查和修复，不可直接打印或生产。','Not approved for production. For inspection and repair only; do not print directly.','Не одобрено для производства; только для проверки и исправления.']);}
+ b.onclick=()=>{if(!available())return;const c=purposeState.candidate463;try{const bytes=c.bytes||exportGLB(c.raw);dl(new Blob([bytes],{type:'model/gltf-binary'}),'caratzon-CANDIDATE-UNAPPROVED-review.glb');}catch(e){say('候选 GLB 下载失败 / Candidate export failed: '+e.message);}};
+ const prior=update;update=function(){prior();refresh();};refresh();
 })();
