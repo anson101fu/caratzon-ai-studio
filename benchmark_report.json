@@ -1,0 +1,75 @@
+[
+  {
+    "target_mm": {
+      "diameter": 16.5,
+      "width": 2.5,
+      "thickness": 1.7,
+      "stone": 6.5
+    },
+    "measured_bottom_mm": {
+      "diameter": 16.494871503013467,
+      "width": 2.5,
+      "thickness": 1.6995960410464708
+    },
+    "prong_tip_sections": 4,
+    "rail_clear_gap_nominal_mm": 0.75,
+    "stone_metal_intersection_mm3": 0.000447079142834433,
+    "bearing_removed_mm3": 0.37702187279126065,
+    "stone_reference": "idealised round envelope; not measured from photo",
+    "case": "double_gallery_4prong",
+    "faces": 63216,
+    "watertight": true,
+    "components": 1,
+    "bounds_mm": [
+      19.9,
+      23.70963530532275,
+      6.56
+    ],
+    "production_approved": false
+  },
+  {
+    "case": "double_gallery_6prong",
+    "error": "AssertionError(('double_gallery_6prong', 1))",
+    "production_approved": false
+  },
+  {
+    "stone_diameter_mm": 1.2,
+    "pilot_diameter_mm": 0.65,
+    "seat_count": 5,
+    "section_inner_loops": 5,
+    "nominal_stone_gap_mm": 0.7,
+    "nominal_pilot_web_mm": 1.25,
+    "nominal_metal_below_seat_mm": 0.95,
+    "fixture_only": true,
+    "case": "five_stone_row_coupon",
+    "faces": 45842,
+    "watertight": true,
+    "components": 1,
+    "bounds_mm": [
+      10.0,
+      2.4,
+      1.73
+    ],
+    "production_approved": false
+  },
+  {
+    "stone_diameter_mm": 1.2,
+    "pilot_diameter_mm": 0.65,
+    "seat_count": 5,
+    "section_inner_loops": 5,
+    "nominal_stone_gap_mm": 0.7,
+    "nominal_pilot_web_mm": 1.25,
+    "nominal_metal_below_seat_mm": 0.95,
+    "fixture_only": true,
+    "case": "T_stone_layout_coupon",
+    "faces": 45598,
+    "watertight": true,
+    "components": 1,
+    "bounds_mm": [
+      6.199999999999999,
+      6.2,
+      1.73
+    ],
+    "production_approved": false
+  }
+]

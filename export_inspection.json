@@ -1,0 +1,93 @@
+[
+  {
+    "file": "T_stone_layout_coupon.stl",
+    "triangles": 45598,
+    "watertight": true,
+    "winding_consistent": true,
+    "connected_components": 1,
+    "bounds_mm": [
+      6.199999809265137,
+      6.200000047683716,
+      1.7300000190734863
+    ]
+  },
+  {
+    "file": "double_gallery_4prong.stl",
+    "triangles": 63216,
+    "watertight": true,
+    "winding_consistent": true,
+    "connected_components": 1,
+    "bounds_mm": [
+      19.899999618530273,
+      23.709635734558105,
+      6.559999942779541
+    ]
+  },
+  {
+    "file": "five_stone_row_coupon.stl",
+    "triangles": 45842,
+    "watertight": true,
+    "winding_consistent": true,
+    "connected_components": 1,
+    "bounds_mm": [
+      10.0,
+      2.4000000953674316,
+      1.7300000190734863
+    ]
+  },
+  {
+    "file": "T_stone_layout_coupon.glb",
+    "mesh_objects": 1,
+    "triangles": 45598,
+    "node_names": [
+      "world",
+      "METAL"
+    ],
+    "geometry_verified_from_header_only": true,
+    "physical_size_verified": false
+  },
+  {
+    "file": "double_gallery_4prong.glb",
+    "mesh_objects": 1,
+    "triangles": 63216,
+    "node_names": [
+      "world",
+      "METAL"
+    ],
+    "geometry_verified_from_header_only": true,
+    "physical_size_verified": false
+  },
+  {
+    "file": "double_gallery_4prong_with_reference_stone.glb",
+    "mesh_objects": 2,
+    "triangles": 65060,
+    "node_names": [
+      "world",
+      "METAL",
+      "GEM_REFERENCE"
+    ],
+    "geometry_verified_from_header_only": true,
+    "physical_size_verified": false
+  },
+  {
+    "file": "five_stone_row_coupon.glb",
+    "mesh_objects": 1,
+    "triangles": 45842,
+    "node_names": [
+      "world",
+      "METAL"
+    ],
+    "geometry_verified_from_header_only": true,
+    "physical_size_verified": false
+  },
+  {
+    "file": "caratzon-review.glb",
+    "mesh_objects": 1,
+    "triangles": 149932,
+    "node_names": [
+      ""
+    ],
+    "geometry_verified_from_header_only": true,
+    "physical_size_verified": false
+  }
+]
