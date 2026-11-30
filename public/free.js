@@ -133,7 +133,7 @@ mb461.onclick=async()=>{const p=purposeState;if(!productionSelected()||p.busy||p
 async function checkReference461(p,candidate){return CZQuality.inspect('production',[p.reference,candidate],CZProduct449.brief(p.product449)+' FIRST image original, SECOND image metal-only candidate. Judge second only. Reject any missing original head, prongs, gallery, seat or metal. A plain band instead of a solitaire setting is a FAIL. Reject residual gemstones and filled seats. Do not invent hidden construction. If uncertain return review.');}
 function sync461(){const p=purposeState,locked=!!(p.busy||p.rebuildQueued||p.reading461);qaRefButton.disabled=locked;qaAgain.disabled=locked||qaInFlight;qaReference.disabled=!p.display;manual461.hidden=true;manual461.style.display='none';mb461.disabled=locked;mf461.disabled=!productionSelected()||locked;qaNote461.textContent=locked?'正在处理，请勿重复提交；可先选择原图。/ Processing; you may select an original photo.':p.error?'处理结束，可重试：'+p.error:p.hint461||'可直接选择原图；取消文件选择不会删除模型。/ Choose the original photo to recheck.';}
 const rebuildButton=document.createElement('button');rebuildButton.type='button';rebuildButton.className='outline';rebuildButton.textContent='重试自动去石 / Retry automatic stone removal';qaAgain.after(rebuildButton);
-rebuildButton.onclick=()=>{const p=purposeState;if(p.busy||p.rebuildQueued||p.reading461){qaHint461('AUTO AI · 已在处理，请勿重复提交');return;}if(!p.display){say('请先打开模型');return;}if(p.draft&&!rejected459(p.draft)){say('当前已有生产草稿，请查看检测结果 / Draft already exists');return;}if(p.imageSubmitUncertain){qaHint461('上次提交未确认，请先检查服务器');return;}p.rejected459=p.draft||p.rejected459;p.draft=null;p.imageJob=null;p.autoJob=null;p.prepared=null;p.referenceQA460=null;p.preview460=null;p.error=null;p.autoError=null;p.feedback462='';$('prodImage').removeAttribute('src');if($('modelPurpose').value!=='production'){$('modelPurpose').value='production';showPurposeMesh('production');update();}if(!p.reference){p.rebuildOnUpload=true;say('请上传原始首饰图片，上传后自动继续修复');qaReference.click();return;}queueRebuild(p);};
+rebuildButton.onclick=()=>{const p=purposeState;if(p.busy||p.rebuildQueued||p.reading461){qaHint461('AUTO AI · 已在处理，请勿重复提交');return;}if(!p.display){say('请先打开模型');return;}if(p.draft&&!rejected459(p.draft)){say('当前已有生产草稿，请查看检测结果 / Draft already exists');return;}if(p.imageSubmitUncertain){qaHint461('上次提交未确认，请先检查服务器');return;}p.rejected459=p.draft||p.rejected459;p.draft=null;p.imageJob=null;p.autoJob=null;p.prepared=null;p.referenceQA460=null;p.preview460=null;p.error=null;p.autoError=null;p.feedback462='';$('prodImage').removeAttribute('src');if($('modelPurpose').value!=='production'){$('modelPurpose').value='production';showPurposeMesh('production');update();}if(!p.reference){p.rebuildOnUpload=true;const fold=qaReference.closest('details');if(fold)fold.open=true;say('请上传原始首饰图片，上传后自动继续修复');qaReference.click();return;}queueRebuild(p);};
 // Independent component cleanup: separate draft export, never changes the active model or production gate.
 const cleanButton=document.createElement('button');cleanButton.type='button';cleanButton.className='outline';cleanButton.textContent='独立碎件检查 / Inspect loose components / Отдельные детали';rebuildButton.after(cleanButton);
 cleanButton.onclick=()=>{const p=purposeState;if(!p.display||p.busy||p.rebuildQueued||!window.CZMeshClean){say('请先打开模型 / Open a model first');return;}const original=p.display.m;try{const a=CZMeshClean.analyze(original);if(a.groups.length<2){say('没有可独立分离的碎件；融合网格需 CAD / No independent components');return;}if(a.groups.length>500){say('独立区域过多，请使用 CAD / Too many components');return;}const dialog=document.createElement('dialog');dialog.style.cssText='width:min(720px,90vw);max-height:85vh;overflow:auto;background:#181a1e;color:#eee;border:1px solid #9c8454;border-radius:12px;padding:18px';const title=document.createElement('h3');title.textContent='独立碎件检查 / Inspect components';const note=document.createElement('p');note.textContent='红色 = 已选择移除。独立宝石、耳钩及吊件也可能被识别，请逐一核对。仅下载独立草稿，不修改原模型；不保留原贴图。 / Red = selected for removal. Confirm each part. Original unchanged; draft export may lose textures.';const canvas=document.createElement('canvas');canvas.width=640;canvas.height=300;canvas.style.cssText='width:100%;background:#111';const ctx=canvas.getContext('2d'),selected=new Set();let angle=0;const sorted=a.groups.slice().sort((x,y)=>x.faces.length-y.faces.length);const select=document.createElement('div');select.style.cssText='max-height:240px;overflow:auto';function drawPreview(){ctx.clearRect(0,0,640,300);const c=Math.cos(angle),s=Math.sin(angle),center=original.center,scale=220/original.span;for(const g of a.groups){const pt=original.parts[g.part];ctx.fillStyle=selected.has(g.id)?'#ff5252':'#b6b8bf';const step=Math.max(1,Math.ceil(g.faces.length/9000));for(let k=0;k<g.faces.length;k+=step){const f=g.faces[k];for(let j=0;j<3;j++){const v=pt.idx[f+j]*3,x=pt.pos[v]-center[0],y=pt.pos[v+1]-center[1],z=pt.pos[v+2]-center[2];ctx.fillRect(320+(x*c+z*s)*scale,150-y*scale,2,2)}}}}for(const g of sorted){const label=document.createElement('label');label.style.cssText='display:block;padding:5px';const ck=document.createElement('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(g.id);else selected.delete(g.id);drawPreview();};label.append(ck,document.createTextNode(` #${g.id+1} · ${g.faces.length} triangles · ${(g.faces.length/a.total*100).toFixed(2)}%`));select.append(label)}const rotate=document.createElement('button');rotate.textContent='旋转 90° / Rotate';rotate.onclick=()=>{angle+=Math.PI/2;drawPreview()};const save=document.createElement('button');save.textContent='下载清理草稿 GLB / Export cleaned draft';save.onclick=()=>{if(p!==purposeState||p.display.m!==original){dialog.close();return;}try{if(!selected.size)throw Error('请选择碎件 / Select components');if(!confirm('确认仅移除所选独立部件？原始模型保留。 / Remove selected components only?'))return;const out=CZMeshClean.remove(original,a,[...selected]);dl(new Blob([exportGLB(out)],{type:'model/gltf-binary'}),'caratzon-cleaned-review.glb');say('已导出清理草稿；请重新打开并补充原图检测 / Reopen draft and review with original');dialog.close()}catch(e){note.textContent=e.message}};const close=document.createElement('button');close.textContent='取消 / Cancel';close.onclick=()=>dialog.close();dialog.append(title,note,canvas,rotate,select,save,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();drawPreview();}catch(e){say(e.message)}};
@@ -216,7 +216,7 @@ async function tryCAD464(p){
 
 async function queueRebuild(p){
  if(p!==purposeState||p.busy||p.rebuildQueued||p.reading461||p.draft)return;if(p.imageSubmitUncertain){qaHint461('上次图片任务提交未确认；请先检查 GPU 任务 / Previous image submission unconfirmed');return;}
- if(!p.reference){p.rebuildOnUpload=true;qaHint461('请在左侧选择原始首饰图片 / Select the original photo on the left');qaReference.scrollIntoView({block:'center'});return;}
+ if(!p.reference){p.rebuildOnUpload=true;const fold=qaReference.closest('details');if(fold)fold.open=true;qaHint461('请在左侧选择原始首饰图片 / Select the original photo on the left');qaReference.scrollIntoView({block:'center'});return;}
  p.rebuildQueued=true;p.error=null;p.candidate463=null;p.cad464=null;showPurposeMesh('production');update();prodStatus('AUTO AI · 自动去石处理中 / Automatic stone removal in progress');try{
  const deadline=Date.now()+6000000;while(qaInFlight){if(p!==purposeState)return;if(Date.now()>deadline)throw Error('检测等待逾时');await new Promise(r=>setTimeout(r,500));}
  if(p!==purposeState)return;
@@ -319,3 +319,62 @@ async function czCTB457(bytes,name){
 
 // CAD pilot review export: no STL/CTB/production approval bypass.
 (function(){const b=document.createElement('button');b.type='button';b.className='outline';b.textContent='下载 CAD 戒托草稿 GLB（待复核） / Download CAD review GLB';const msg=document.createElement('p');msg.className='note';msg.style.whiteSpace='pre-wrap';$('prodStatus').after(b,msg);b.onclick=()=>{const c=purposeState.cad464;if(!productionSelected()||!c||purposeState.busy||purposeState.rebuildQueued)return;if(!confirm('标准圆形单石重建草稿；非原款精确复制，需检查石位和强度。仅供 CAD 复核。 / Reconstructed draft only; review seat and strength.'))return;dl(new Blob([c.bytes],{type:'model/gltf-binary'}),'caratzon-CAD464-review.glb');};const u=update;update=function(){u();const p=purposeState,c=p.cad464;b.hidden=msg.hidden=!productionSelected()||!c;b.disabled=!!(p.busy||p.rebuildQueued);if(c){const m=c.stats.measured;msg.textContent=`CAD 实测 / Measured: 内径 ${m.diameter.toFixed(3)} mm · 底部宽度 ${m.width.toFixed(3)} mm · 厚度 ${m.thickness.toFixed(3)} mm · ${c.stats.params.prongs} 爪 · 主石目标 ${c.stats.params.stone} mm${c.assumedStone?'（示例值）':''}。单一封闭网格；需 CAD 复核，未验证原款及打印。`;}};update();})();
+
+// V4.6.6 UI-only: reorganise existing controls, retaining their nodes, handlers and validation.
+(function(){
+ const panel=$('purposePanel'), production=$('productionControls'), ring=$('r454d')?.closest('section');
+ if(!panel||!production||!ring)return;
+ const tx=(zh,en,ru)=>T([zh,en,ru]);
+ const section=(labels)=>{const d=document.createElement('details');d.className='cz466-fold';const s=document.createElement('summary');d.append(s);return {d,s,labels};};
+ const advanced=section(['专业设置与修复','Advanced tools & repair','Дополнительно и ремонт']);
+ const ringAdvanced=section(['戒指高级尺寸与模板','Advanced ring sizing & template','Размеры и шаблон кольца']);
+ const reference=section(['去石过程与深度检查','Stone removal & depth review','Удаление камней и проверка глубины']);
+ const report=section(['详细检测报告','Detailed review report','Подробный отчёт']);
+ const status=document.createElement('p');status.className='cz466-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const hint=document.createElement('p');hint.className='note cz466-hint';
+ const productBox=$('modelPurpose').nextElementSibling;
+ // Keep product selector in place; notes are optional, inside advanced controls.
+ if(productBox?.querySelector('textarea')){const ta=productBox.querySelector('textarea');const l=ta.previousElementSibling;if(l?.tagName==='LABEL')advanced.d.append(l);advanced.d.append(ta);}
+ // Keep inputs by ID, so the existing CAD and transfer paths still read the same values.
+ const field=id=>$(id)?.closest('label')||$(id);
+ const fields=['r454d','r454w','r454t','r454s','r454n'];
+ const labels=[['内圈直径 (mm)','Inner diameter (mm)','Диаметр (мм)'],['戒圈宽度 (mm)','Band width (mm)','Ширина (мм)'],['戒圈厚度 (mm)','Band thickness (mm)','Толщина (мм)'],['主石直径／长度 (mm)','Stone diameter/length (mm)','Камень (мм)'],['镶爪目标','Prong target','Число лапок']];
+ const title=ring.querySelector('strong');
+ const grid=document.createElement('div');grid.className='cz466-grid';
+ for(const id of fields)grid.append(field(id));
+ const apply=$('r456apply'),warning=$('r456warning'),msg=$('r454msg');
+ // Remaining ring controls, including alternate template creation, are still accessible.
+ for(const el of Array.from(ring.children))if(![title,apply,warning,msg].includes(el))ringAdvanced.d.append(el);
+ ring.append(grid,hint,apply,warning,msg,ringAdvanced.d);ring.classList.add('cz466-ring');
+ // Original full notes and detailed QA stay together; quality panel inserts after purposeNote.
+ report.d.append($('purposeNote'));
+ const quality=$('czQuality');if(quality)report.d.append(quality);
+ const privacy=Array.from(panel.children).find(e=>e.tagName==='P'&&e.textContent.startsWith('AI Studio 转入'));
+ if(privacy)report.d.append(privacy);
+ // Preserve candidate and its actual review status, but fold the large image and optional tools.
+ for(const id of ['prodReview','prodReuseWrap','side448','depth448','prodCheck'])reference.d.append($(id));
+ production.append(reference.d);
+ advanced.d.append(qaBox461,qaAgain,cleanButton,regionButton,fittingBox450,seatStatus452);
+ // The legacy second retry is retained inside the advanced group, rather than shown twice.
+ for(const b of Array.from(production.children))if(b.tagName==='BUTTON'&&b.textContent.startsWith('重试无石结构'))advanced.d.append(b);
+ // Primary retry remains easy to find; original photo recovery remains available in advanced.
+ production.prepend(status,rebuildButton);
+ report.d.append($('prodStatus'));
+ panel.append(report.d,advanced.d);
+ const originalUpdate=update;let lastMissing=null;update=function(){originalUpdate();const p=purposeState;const isProd=productionSelected(),locked=!!(p.busy||p.rebuildQueued||p.reading461);
+  for(const item of [advanced,ringAdvanced,reference,report])item.s.textContent=T(item.labels);
+  title.textContent=tx('戒指尺寸','Ring dimensions','Размеры кольца');
+  fields.forEach((id,i)=>{const f=field(id);if(f.firstChild?.nodeType===3)f.firstChild.textContent=T(labels[i]);$(id).disabled=locked;});
+  hint.textContent=tx('先设尺寸，再选生产用途。主石与镶爪为重建目标；实际尺寸以检测为准。','Set dimensions before selecting production. Stone and prong values are targets; verify the actual mesh.','Задайте размеры до выбора производства. Проверьте фактическую сетку.');
+  apply.textContent=tx('应用戒圈尺寸','Apply band dimensions','Применить размеры');apply.hidden=!isProd;
+  rebuildButton.textContent=tx('重试自动去石','Retry automatic mounting','Повторить удаление камней');rebuildButton.hidden=!isProd||locked||!!(p.draft&&!rejected459(p.draft));rebuildButton.disabled=locked;
+  // Compact status is not an approval or manufacturing certification.
+  status.textContent=locked?tx('正在自动处理…','Processing automatically…','Автоматическая обработка…'):!p.reference&&!p.draft?tx('缺少原始图片，请在专业设置中补充。','Original photo missing; add it in advanced tools.','Добавьте исходное фото в дополнительных настройках.'):p.error?tx('未完成 · 可重试，原因见详细检测报告。','Incomplete · retry available; see detailed report.','Не завершено · см. отчёт.'):p.cad464?tx('CAD 草稿 · 需专业复核','CAD draft · review required','Черновик CAD · нужна проверка'):p.draft&&!rejected459(p.draft)?tx('已生成草稿 · 请检查实际尺寸及结构','Draft generated · verify dimensions and structure','Черновик готов · проверьте размеры'):tx('尚无合格无石模型','No approved stone-free model','Нет проверенной модели без камней');
+  // Detailed error remains visible on the model viewer and in report; no gate changes.
+  if(p.error&&!locked&&report.d.dataset.error!==p.error){report.d.dataset.error=p.error;}else if(!p.error)delete report.d.dataset.error;
+  reference.d.hidden=!isProd;warning.hidden=!isProd&&Number($('r454w').value)>=1&&Number($('r454t').value)>=1;
+  $('prodStatus').hidden=!isProd;
+  const missing=isProd&&!p.reference&&!p.draft;if(missing&&lastMissing!==p)advanced.d.open=true;lastMissing=missing?p:null;
+  advanced.d.hidden=!p.display;report.d.hidden=!p.display;
+ };update();
+})();
