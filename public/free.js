@@ -173,15 +173,57 @@ async function runMounting462(p,ops){
   p.draft=null;p.prepared=null;p.preview460=null;p.referenceQA460=null;p.imageJob=null;p.autoJob=null;p.error=null;p.autoError=null;ops.reset();
  }
 }
+// V4.6.4: automatic, limited round-solitaire CAD path. Photo classification is on the private bridge.
+async function tryCAD464(p){
+ if(p.product449?.type!=='ring'||!p.reference)return false;
+ const h=await prodAPI('health');if(!h.cad464_ready)return false;
+ const params={diameter:Number($('r454d').value),width:Number($('r454w').value),thickness:Number($('r454t').value),stone:Number($('r454s').value||6.5)};
+ if(!Object.values(params).every(x=>Number.isFinite(x)&&x>0))throw Error('请填写有效戒指尺寸 / Invalid ring dimensions');
+ const stoneW=Number($('r456stoneW').value||0),stoneH=Number($('r456stoneH').value||0);
+ if(stoneW>0&&Math.abs(stoneW-params.stone)>.05||stoneH>0)return false; // pilot cannot implement these shapes/heights
+ const assumedStone=!$('r454s').value;const code=sessionStorage.getItem('cz-test');
+ const job=crypto.randomUUID().replace(/-/g,'');p.cadJob464=job;
+ prodStatus('AUTO AI · 识别原款并建立精确圆石戒托 / Identifying and building CAD mounting');
+ say('AUTO AI · 正在识别原款及 CAD 建模 / CAD mounting');
+ await CZTransfer444.store(job+':input',{image:p.reference,engine:'cad464',quality:p.quality,consent:true,cad464:params});
+ let st=await CZTransfer444.upload(job,code,t=>say(t));const deadline=Date.now()+300000;
+ while(st.state!=='done'&&st.state!=='error'){
+  if(p!==purposeState)return true;if(Date.now()>deadline)throw Error('CAD job timed out; check server before retry');
+  await new Promise(r=>setTimeout(r,1800));st=await CZTransfer444.api('status',job,code);
+ }
+ if(p!==purposeState)return true;
+ if(st.state==='error'){
+  await CZTransfer444.clear(job,0).catch(()=>{});
+  if(st.error==='CAD_UNSUPPORTED_DESIGN'){say('非标准圆形单石款，沿用原 AI 流程 / Other design; using original AI workflow');return false;}
+  throw Error('CAD: '+(st.error||'FAILED'));
+ }
+ if(!st.cad464?.watertight||st.cad464.components!==1)throw Error('CAD metadata missing; do not use output');
+ const blob=await CZTransfer444.download(job,code,st,t=>say(t));const bytes=await blob.arrayBuffer();
+ if(p!==purposeState)return true;
+ const raw=parseGLB(bytes);for(const part of raw.parts)part.pos=Float32Array.from(part.pos,x=>x*1000);
+ raw.units='mm';raw.cad464=true;raw.name='caratzon-round-solitaire-cad-review';
+ const b=CZDownload453.bounds(raw),span=Math.max(...b.hi.map((v,i)=>v-b.lo[i]));
+ p.cad464={raw,bytes,stats:st.cad464,assumedStone};p.candidate463={raw,bytes,attempt463:'CAD'};p.autoRing456=false;
+ showPurposeMesh('production');update();
+ const check=await CZQuality.inspectGLB(blob,p.reference,'production',p.product449);
+ if(p!==purposeState)return true;
+ // Keep draft separate even if vision approves: this is reconstructed standard geometry, not certified original CAD.
+ p.cad464.qa=check.qa;p.cad464.topologyOK=check.topologyOK;
+ p.error='CAD 重建草稿 · 标准圆形单石结构；不保证原款隐藏结构。'+(assumedStone?' 主石采用示例 6.5 mm；请复核。':' 主石尺寸为设计目标。')+' / CAD reconstruction, not certified original. '+CZQuality.label(check.qa);
+ await CZTransfer444.clear(job,st.bytes).catch(()=>{});
+ return true;
+}
+
 async function queueRebuild(p){
  if(p!==purposeState||p.busy||p.rebuildQueued||p.reading461||p.draft)return;if(p.imageSubmitUncertain){qaHint461('上次图片任务提交未确认；请先检查 GPU 任务 / Previous image submission unconfirmed');return;}
  if(!p.reference){p.rebuildOnUpload=true;qaHint461('请在左侧选择原始首饰图片 / Select the original photo on the left');qaReference.scrollIntoView({block:'center'});return;}
- p.rebuildQueued=true;p.error=null;p.candidate463=null;showPurposeMesh('production');update();prodStatus('AUTO AI · 自动去石处理中 / Automatic stone removal in progress');try{
+ p.rebuildQueued=true;p.error=null;p.candidate463=null;p.cad464=null;showPurposeMesh('production');update();prodStatus('AUTO AI · 自动去石处理中 / Automatic stone removal in progress');try{
  const deadline=Date.now()+6000000;while(qaInFlight){if(p!==purposeState)return;if(Date.now()>deadline)throw Error('检测等待逾时');await new Promise(r=>setTimeout(r,500));}
  if(p!==purposeState)return;
  let split=null;try{if(p.display.bytes)split=CZMeshLock.split(p.display.bytes);}catch(e){console.info('Independent separation unavailable',e.message);}
  if(split){const blob=new Blob([split.bytes],{type:'model/gltf-binary'});say('AUTO AI · 检查分石结果');const check=await CZQuality.inspectGLB(blob,p.reference,'production',p.product449);if(p!==purposeState)return;if(check.qa.status==='pass'&&check.topologyOK){p.draft={raw:parseGLB(split.bytes),bytes:split.bytes,scaled:null,...check};return;}}
  if(!p.autoConsent){if(!confirm('自动去石：将原图发送至私人 GPU，必要时重新生成无石 CAD 草稿。融合网格不能精确分离，重建可能改变细节；不合格结果不会替换原模型。 / Automatically prepare a stone-free draft using private GPU?'))throw Error('已取消 / Cancelled');p.autoConsent=true;}
+ if(await tryCAD464(p))return;
  await runMounting462(p,{current:()=>p===purposeState&&productionSelected(),reference:makeProductionReference,build:buildProductionDraft,rejected:rejected459,label:CZQuality.label,progress:(attempt)=>{prodStatus('AUTO AI · 自动生成无石结构 '+attempt+'/3 / Automatic mounting');say('AUTO AI · 自动生成无石结构 '+attempt+'/3');},reset:()=>{$('prodImage').removeAttribute('src');$('prodConfirmed').checked=false;showPurposeMesh('production');update();}});
  }catch(e){if(p===purposeState){p.error=e.message;say(e.message);}}finally{if(p===purposeState){p.busy=false;p.rebuildQueued=false;showPurposeMesh('production');update();if(p.error)say(p.error);scheduleQuality();if(p.product449?.type==='brooch'&&p.draft&&!p.draft.base450&&CZBrooch450.missing(p.draft.qa))apply450(true);}}
 }
@@ -271,3 +313,6 @@ async function czCTB457(bytes,name){
 
 // V4.6.1 final UI synchronization (all existing update wrappers retained).
 {const prior=update;update=function(){prior();sync461();};update();}
+
+// CAD pilot review export: no STL/CTB/production approval bypass.
+(function(){const b=document.createElement('button');b.type='button';b.className='outline';b.textContent='下载 CAD 戒托草稿 GLB（待复核） / Download CAD review GLB';const msg=document.createElement('p');msg.className='note';msg.style.whiteSpace='pre-wrap';$('prodStatus').after(b,msg);b.onclick=()=>{const c=purposeState.cad464;if(!productionSelected()||!c||purposeState.busy||purposeState.rebuildQueued)return;if(!confirm('标准圆形单石重建草稿；非原款精确复制，需检查石位和强度。仅供 CAD 复核。 / Reconstructed draft only; review seat and strength.'))return;dl(new Blob([c.bytes],{type:'model/gltf-binary'}),'caratzon-CAD464-review.glb');};const u=update;update=function(){u();const p=purposeState,c=p.cad464;b.hidden=msg.hidden=!productionSelected()||!c;b.disabled=!!(p.busy||p.rebuildQueued);if(c){const m=c.stats.measured;msg.textContent=`CAD 实测 / Measured: 内径 ${m.diameter.toFixed(3)} mm · 底部宽度 ${m.width.toFixed(3)} mm · 厚度 ${m.thickness.toFixed(3)} mm · ${c.stats.params.prongs} 爪 · 主石目标 ${c.stats.params.stone} mm${c.assumedStone?'（示例值）':''}。单一封闭网格；需 CAD 复核，未验证原款及打印。`;}};update();})();
