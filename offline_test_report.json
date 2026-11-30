@@ -11,6 +11,9 @@
   "plain_obj_exporter_invocation_mock": true,
   "ctb_invocation_mock": true,
   "stale_candidate_blocked": true,
+  "candidate_visible_during_review_retry": true,
+  "busy_candidate_glb_byte_identical": true,
+  "candidate_replacement_blocked": true,
   "production_gates_unchanged": true,
   "display_normal_export_unchanged": true
 }
