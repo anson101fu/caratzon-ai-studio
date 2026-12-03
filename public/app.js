@@ -37,49 +37,59 @@ async function prepareSketchReference(source){
 }
 function sketchEngineLabel(){return tr(['Cloudflare FLUX.2 Klein · 免费额度','Cloudflare FLUX.2 Klein · free allowance','Cloudflare FLUX.2 Klein · бесплатный лимит']);}
 function sketchEngineNote(){return tr(['上传手稿，选择材质及宝石；可填写说明。使用 FLUX.2 参考图生成，消耗 Cloudflare 免费额度，不自动调用付费 AI。生成结果为概念效果图。','Upload a sketch and optionally describe materials and stones. FLUX.2 uses the reference image and the Cloudflare allowance; no paid-provider fallback. Concept rendering only.','Загрузите эскиз, при желании укажите металл и камни. FLUX.2 использует изображение и лимит Cloudflare; без перехода на платный сервис. Концептуальная визуализация.']);}
-function syncEngine(){engineField.hidden=active==='model'||active==='gallery'||active==='quote';engineLabel.textContent=et('label');if(engine==='openai'&&!config.paid)engine='local';const localOpt=new Option(tr(['RTX 4090 · 本地 FLUX.2 Klein','RTX 4090 · Local FLUX.2 Klein','RTX 4090 · Локальный FLUX.2 Klein']),'local'),freeOpt=new Option(active==='sketch'?sketchEngineLabel():et('free'),'cloudflare'),paidOpt=new Option(et('paid')+(config.paid?'':et('disabled')),'openai');paidOpt.disabled=!config.paid;engineSelect.replaceChildren(localOpt,freeOpt,paidOpt);engineSelect.value=engine;engineSelect.disabled=busy;if(code&&active!=='model')set('toolnote',engine==='local'?tr(['使用私人 RTX 4090 生成，需電腦及 Tunnel 在線；不會自動使用付費 API。','Runs on private RTX 4090; PC and tunnel must be online. No paid fallback.','Работает на частной RTX 4090; ПК и туннель должны быть доступны.']):engine==='openai'?et('paidNote'):active==='sketch'?sketchEngineNote():['design','relief'].includes(active)?et('freeNote'):et('imageOnly'));syncCloud3D();syncDirect3D();}
+function syncEngine(){$('cz490QualityWrap').style.display=engine==='local'&&!['model','gallery','quote'].includes(active)?'block':'none';$('cz490Quality').disabled=busy;$('cz490QualityLabel').textContent=tr(['专业图片质量检查（最多额外生成一次）','Professional image review (up to one extra generation)','Проверка качества (до одной повторной генерации)']);engineField.hidden=active==='model'||active==='gallery'||active==='quote';engineLabel.textContent=et('label');if(engine==='openai'&&!config.paid)engine='local';const localOpt=new Option(tr(['RTX 4090 · 本地 FLUX.2 Klein','RTX 4090 · Local FLUX.2 Klein','RTX 4090 · Локальный FLUX.2 Klein']),'local'),freeOpt=new Option(active==='sketch'?sketchEngineLabel():et('free'),'cloudflare'),paidOpt=new Option(et('paid')+(config.paid?'':et('disabled')),'openai');paidOpt.disabled=!config.paid;engineSelect.replaceChildren(localOpt,freeOpt,paidOpt);engineSelect.value=engine;engineSelect.disabled=busy;if(code&&active!=='model')set('toolnote',engine==='local'?tr(['使用私人 RTX 4090 生成，需電腦及 Tunnel 在線；不會自動使用付費 API。','Runs on private RTX 4090; PC and tunnel must be online. No paid fallback.','Работает на частной RTX 4090; ПК и туннель должны быть доступны.']):engine==='openai'?et('paidNote'):active==='sketch'?sketchEngineNote():['design','relief'].includes(active)?et('freeNote'):et('imageOnly'));syncCloud3D();syncDirect3D();}
 engineSelect.onchange=()=>{engine=engineSelect.value;showError('');syncEngine()};
 function refreshStatus(){set('access',t(code?'live':'access'));$('service').classList.toggle('live',Boolean(code));$('service').querySelector('span').textContent=t(code?'live':'demo');set('toolnote',code?t('ready'):t('private'));syncEngine()}
 async function api(path,body){const res=await fetch('api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Code':code},body:JSON.stringify(body)});let d=await res.json().catch(()=>({}));if(!res.ok)throw new Error(d.error||t('failed'));return d;}
 function loading(on,txt){busy=on;$('loading').hidden=!on;set('progressText',txt||t('wait'));$('generate').disabled=on;$('download').disabled=on;$('save').disabled=on||(result.kind==='model'&&!result.sample);$('to3d').disabled=on;engineSelect.disabled=on;}
 
-// RTX 4090 local FLUX.2 Klein image generation (non-automatic fallback).
+// V490: optional quality review; no changes to GPU workflow or API contracts.
+function cz490Prompt(tool,phrase,design,dimensions,quality){
+ const purpose={design:'Create an original fine jewelry design',relief:'Create a sculpted jewelry relief concept',sketch:'Render the supplied sketch as realistic jewelry',edit:'Make only the requested edits to the supplied jewelry',views:'Render the same jewelry in the requested view',wear:'Show the exact jewelry worn naturally, face out of frame',retouch:'Retouch the supplied jewelry photograph'}[tool]||'Create a jewelry image';
+ const reference=['sketch','edit','views','wear','retouch'].includes(tool);
+ const base=[purpose+'.','Customer brief: '+(phrase||'Follow the reference carefully.'),'Selected options: '+Object.values(design).join(', ')+'.','Target dimensions: '+dimensions+'.'];
+ const rules=reference?'Preserve silhouette, motif, proportions, openings, stone count and placement, metal color and intentional asymmetry unless the user explicitly requests a change. Do not invent hidden details.':'Respect the requested motif, materials and proportions; avoid unnecessary decorative clutter.';
+ const craft='Realistic metal reflections and distinct gemstone facets, refined clean edges, coherent jewelry construction. Small stones use appropriate bead, shared-prong or channel settings when specified or appropriate, not oversized blobs. Preserve delicate botanical motifs, enamel boundaries and metal partitions where present. Avoid fused stones, random extra stones, warped contours and plastic appearance.';
+ const finish=tool==='wear'?'Natural skin texture, believable scale and contact; no face.':tool==='views'?'Consistent design and requested view, no invented duplicate pieces.':'Controlled studio lighting, clean composition, entire item visible, no text or watermark.';
+ const noStone=design.stone==='No stone';
+ // Keep the complete user brief when possible; reserve space for constraints.
+ const tail=(quality?[rules,craft,finish]:['High detail, realistic polished metal, commercial quality.']).join('\n')+(noStone?'\nExplicit no-stone requirement: no gemstones; preserve requested metal and non-gem enamel.':'');
+ return base.join('\n').slice(0,3000-tail.length-1)+'\n'+tail;
+}
+async function cz490Choose(first,inspect,regenerate){
+ let qa;try{qa=await inspect(first);}catch{qa={status:'review',issues:['Visual review unavailable']};}
+ if(!qa||!['pass','fail','review'].includes(qa.status))qa={status:'review',issues:['Visual review unavailable']};
+ if(qa.status!=='fail')return {src:first,qa,attempts:1};
+ // One retry only, using original input. Never silently switch to paid API.
+ try{const second=await regenerate();const next=await inspect(second);if(next?.status==='pass')return {src:second,qa:next,attempts:2,alternate:first};return {src:first,qa:{status:'review',issues:[...(qa.issues||[]),'Retry did not pass; compare both candidates.']},attempts:2,alternate:second};}catch{return {src:first,qa:{status:'review',issues:[...(qa.issues||[]),'Retry unavailable; original candidate retained.']},attempts:1};}
+}
 async function generateLocalImage(){
  if(busy)return;
  if(!code){$('loginDialog').showModal();return;}
- const usesReference=['sketch','edit','views','wear','retouch'].includes(active);
- if(usesReference&&!ref){toast(t('needImage'));return;}
+ const tool=active, original=ref, auth=code, usesReference=['sketch','edit','views','wear','retouch'].includes(tool);
+ if(usesReference&&!original){toast(t('needImage'));return;}
  const phrase=$('prompt').value.trim();
- const design={category:$('category').selectedOptions[0]?.text||'',metal:$('metal').selectedOptions[0]?.text||'',stone:$('stone').selectedOptions[0]?.text||'',style:$('style').selectedOptions[0]?.text||''};
- const purpose={design:'Create a new original luxury jewelry design image',relief:'Create a photorealistic jewelry relief concept image',sketch:'Render this jewelry sketch as realistic jewelry while preserving its design',edit:'Edit this jewelry product according to the requested changes',views:'Make a clean product reference view of this same jewelry design',wear:'Show this jewelry worn naturally by a model without showing the face',retouch:'Retouch this jewelry photo to a clean premium product image on a pure white background'}[active]||'Create a jewelry product image';
- const prompt=[purpose+'.','Customer brief: '+(phrase||'Follow the reference image carefully.'), 'Selected options: '+Object.values(design).join(', ')+'.', 'Target dimensions: '+(window.CaratzonJewelrySizing?.getBrief()||'Not specified')+'.','High detail, photorealistic jewelry product photography, clear gemstones, realistic polished metal, commercial quality.'].join('\n');
- showError('');requestFailed=false;loading(true,tr(['連接 RTX 4090…','Connecting to RTX 4090…','Подключение к RTX 4090…']));
+ const design=Object.fromEntries(Object.keys(choices).filter(k=>k!=='zodiac').map(k=>[k,choices[k].find(o=>o[0]===$(k).value)?.[2]||'Any']));
+ const quality=$('cz490Quality').checked;
+ const prompt=cz490Prompt(tool,phrase,design,window.CaratzonJewelrySizing?.getBrief()||'Not specified',quality);
+ showError('');requestFailed=false;loading(true,tr(['连接 RTX 4090…','Connecting to RTX 4090…','Подключение к RTX 4090…']));
  try{
-  const call=async(action,data)=>{
-   const r=await fetch('api/local3d?action='+action,{method:data?'POST':'GET',headers:{'X-Studio-Code':code,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store'});
-   const j=await r.json().catch(()=>({error:'NETWORK_ERROR'}));
-   if(!r.ok)throw Error(j.error||'LOCAL_ERROR');return j;
+  const call=async(action,data)=>{if(code!==auth)throw Error('SESSION_CHANGED');const r=await fetch('api/local3d?action='+action,{method:data?'POST':'GET',headers:{'X-Studio-Code':auth,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store',signal:AbortSignal.timeout(45000)});const j=await r.json().catch(()=>({error:'NETWORK_ERROR'}));if(!r.ok)throw Error(j.error||'LOCAL_ERROR');return j;};
+  const generateOne=async(p)=>{
+   const health=await call('health');if(!health.online||health.busy||health.remaining<=0||!health.image_ready)throw Error(!health.image_ready?'IMAGE_WORKFLOW_MISSING':health.busy?'GPU_BUSY':'GPU_OFFLINE_OR_LIMIT');
+   const submitted=await call('image-submit',{mode:usesReference?'edit':'text',prompt:p,...(usesReference?{image:original}:{}),consent:true});if(!/^[a-f0-9]{32}$/.test(submitted.job))throw Error('BAD_JOB_ID');
+   let completed=false;for(let i=0;i<6000;i++){await new Promise(r=>setTimeout(r,1000));const j=await call('image-job&job='+submitted.job);set('progressText',j.phase==='collecting'?'正在合并同步运算批次 / Forming simultaneous batch':j.queued?'排队中 / Queued · '+(j.elapsed||0)+'s':tr(['RTX 4090 正在生成…','RTX 4090 generating…','RTX 4090 создаёт изображение…'])+' '+(j.elapsed||0)+'s');if(j.state==='error')throw Error(j.error||'IMAGE_GENERATION_FAILED');if(j.state==='done'){completed=true;break;}}
+   if(!completed)throw Error('IMAGE_TIMEOUT');set('progressText',tr(['下载图片…','Downloading image…','Загрузка изображения…']));
+   if(code!==auth)throw Error('SESSION_CHANGED');const r=await fetch('api/local3d?action=image-file&job='+submitted.job,{headers:{'X-Studio-Code':auth},cache:'no-store',signal:AbortSignal.timeout(300000)});if(!r.ok)throw Error('IMAGE_DOWNLOAD_FAILED');const blob=await r.blob();if(blob.size>10*1024*1024||blob.size<8||!r.headers.get('Content-Type')?.includes('image/png'))throw Error('BAD_IMAGE_OUTPUT');return fileRead(blob);
   };
-  const health=await call('health');
-  if(!health.online||health.busy||health.remaining<=0||!health.image_ready)throw Error(!health.image_ready?'IMAGE_WORKFLOW_MISSING':health.busy?'GPU_BUSY':'GPU_OFFLINE_OR_LIMIT');
-  const submitted=await call('image-submit',{mode:usesReference?'edit':'text',prompt,...(usesReference?{image:ref}:{}),consent:true});
-  if(!/^[a-f0-9]{32}$/.test(submitted.job))throw Error('BAD_JOB_ID');
-  let completed=false;
-  for(let i=0;i<6000;i++){
-   await new Promise(r=>setTimeout(r,1000));
-   const j=await call('image-job&job='+submitted.job);
-   set('progressText',j.phase==='collecting'?'正在合并同步运算批次 / Forming simultaneous batch':j.queued?'排队中 / Queued · '+(j.elapsed||0)+'s':tr(['RTX 4090 正在生成…','RTX 4090 generating…','RTX 4090 создаёт изображение…'])+' '+(j.elapsed||0)+'s');
-   if(j.state==='error')throw Error(j.error||'IMAGE_GENERATION_FAILED');
-   if(j.state==='done'){completed=true;break;}
+  const first=await generateOne(prompt);let picked={src:first,attempts:1};
+  if(quality){
+   const inspect=async(src)=>{if(code!==auth)throw Error('SESSION_CHANGED');set('progressText',tr(['AI 正在检查设计及材质…','AI reviewing design and materials…','ИИ проверяет дизайн и материалы…']));return window.CZQuality.inspect(tool,usesReference?[original,src]:[src],('Visual review only. '+(usesReference?'First image is original, second candidate. ':'Single candidate. ')+'Check fidelity, realistic metal and gemstone appearance, clean edges, fine detail, unintended distortions, fused stones, botanical silhouette, enamel partitions and requested stone count. Intentional asymmetry is allowed. Report concrete defects, not personal taste. Do not certify CAD. '+prompt).slice(0,3000));};
+   picked=await cz490Choose(first,inspect,()=>{const correction='\nCorrect visible construction and material defects without changing the requested design. Preserve fine details and original motif.';return generateOne(prompt.slice(0,3000-correction.length)+correction);});
   }
-  if(!completed)throw Error('IMAGE_TIMEOUT');
-  const r=await fetch('api/local3d?action=image-file&job='+submitted.job,{headers:{'X-Studio-Code':code},cache:'no-store'});
-  if(!r.ok)throw Error('IMAGE_DOWNLOAD_FAILED');
-  const blob=await r.blob();
-  if(blob.size>10*1024*1024||blob.size<8||!r.headers.get('Content-Type')?.includes('image/png'))throw Error('BAD_IMAGE_OUTPUT');
-  const src=await fileRead(blob);
-  result={kind:'image',src,name:'caratzon-rtx4090-'+active+'-'+Date.now(),sample:false,local:true,engine:'RTX 4090 FLUX.2 Klein'};
- }catch(e){requestFailed=true;showError(tr(['本地4090做圖失敗：','Local 4090 image failed: ','Ошибка локального 4090: '])+(['BUSY','GPU_BUSY'].includes(e.message)?tr(['当前运算已满，请稍后自行重试；不会排队。','GPU busy; retry manually later. No waiting queue.','GPU занят; повторите позже.']):e.message||e));}
+  if(code!==auth)throw Error('SESSION_CHANGED');
+  result={kind:'image',src:picked.src,name:'caratzon-rtx4090-'+tool+'-'+Date.now(),sample:false,local:true,engine:'RTX 4090 FLUX.2 Klein',quality490:picked.qa,quality490Attempts:picked.attempts,quality490Alternate:picked.alternate};
+ }catch(e){requestFailed=true;showError(tr(['本地4090做图失败：','Local 4090 image failed: ','Ошибка локального 4090: '])+(['BUSY','GPU_BUSY'].includes(e.message)?tr(['当前运算已满，请稍后自行重试；不会排队。','GPU busy; retry manually later. No waiting queue.','GPU занят; повторите позже.']):e.message||e));}
  finally{loading(false);renderResult();}
 }
 
@@ -101,6 +111,7 @@ function renderSmartResult(){
  const panel=$('smartPlan'),empty=$('failedResult');panel.replaceChildren();panel.hidden=true;empty.hidden=!requestFailed;
  if(requestFailed){empty.textContent=st('failed');$('imageResult').hidden=true;$('modelResult').hidden=true;set('resultBadge',tr(['未生成合格作品','No accepted result','Нет результата']));set('resultnote','');for(const id of ['save','download','to3d','quoteBtn'])$(id).disabled=true;return;}
  $('quoteBtn').disabled=busy;$('to3d').disabled=busy;
+ if(result.quality490){panel.hidden=false;const q=document.createElement('p');q.textContent=window.CZQuality.label(result.quality490)+' · '+tr(['仅视觉检查，非生产认证','Visual review only, not production certification','Только визуальная проверка']);panel.append(q);if(result.quality490Alternate){const b=document.createElement('button');b.type='button';b.className='textbtn';b.textContent=tr(['比较另一张候选图','Compare other candidate','Другой вариант']);b.onclick=()=>{if(busy)return;[result.src,result.quality490Alternate]=[result.quality490Alternate,result.src];result.quality490={status:'review',issues:['Candidate changed manually; inspect before use.']};renderResult();};panel.append(b);}return;}
  const p=result.plan;if(!p)return;panel.hidden=false;
  const h=document.createElement('strong');h.textContent=st('title');panel.append(h);
  const fields=[[st('category'),localChoice('category',p.category)],[st('metal'),localChoice('metal',p.metal)],[st('stone'),p.noStone?st('noStone'):localChoice('stone',p.stone)]];
