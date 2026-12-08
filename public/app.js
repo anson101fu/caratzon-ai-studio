@@ -49,10 +49,10 @@ async function generateLocalImage(){
  if(!code){$('loginDialog').showModal();return;}
  const usesReference=['sketch','edit','views','wear','retouch'].includes(active);
  if(usesReference&&!ref){toast(t('needImage'));return;}
- const phrase=$('prompt').value.trim();
+ const phrase=window.CZNamePilot?.normalizeBrief($('prompt').value.trim())||$('prompt').value.trim();
  const design={category:$('category').selectedOptions[0]?.text||'',metal:$('metal').selectedOptions[0]?.text||'',stone:$('stone').selectedOptions[0]?.text||'',style:$('style').selectedOptions[0]?.text||''};
  const purpose={design:'Create a new original luxury jewelry design image',relief:'Create a photorealistic jewelry relief concept image',sketch:'Render this jewelry sketch as realistic jewelry while preserving its design',edit:'Edit this jewelry product according to the requested changes',views:'Make a clean product reference view of this same jewelry design',wear:'Show this jewelry worn naturally by a model without showing the face',retouch:'Retouch this jewelry photo to a clean premium product image on a pure white background'}[active]||'Create a jewelry product image';
- const prompt=[purpose+'.','Customer brief: '+(phrase||'Follow the reference image carefully.'), 'Selected options: '+Object.values(design).join(', ')+'.', 'Target dimensions: '+(window.CaratzonJewelrySizing?.getBrief()||'Not specified')+'.','High detail, photorealistic jewelry product photography, clear gemstones, realistic polished metal, commercial quality.'].join('\n');
+ const prompt=[purpose+'.','Customer brief: '+(phrase||'Follow the reference image carefully.'), 'Selected options: '+Object.values(design).join(', ')+'.', 'Target dimensions: '+(window.CaratzonJewelrySizing?.getBrief()||'Not specified')+'.','High detail, photorealistic jewelry product photography, gemstones only when explicitly requested, realistic polished metal, commercial quality.'].join('\n');
  showError('');requestFailed=false;loading(true,tr(['連接 RTX 4090…','Connecting to RTX 4090…','Подключение к RTX 4090…']));
  try{
   const call=async(action,data)=>{
